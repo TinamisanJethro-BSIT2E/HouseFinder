@@ -1,0 +1,434 @@
+{
+  "info": {
+    "_postman_id": "c1b02d55-cd1f-48fa-b9c6-1ef500e2f155",
+    "name": "HouseFinder API v1",
+    "description": "HouseFinder REST API requests. Register or log in first; the collection stores the returned JWT in accessToken. Assign a real Agent/Admin role locally before testing management routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "locationId", "value": "1" },
+    { "key": "propertyId", "value": "1" },
+    { "key": "inquiryId", "value": "1" },
+    { "key": "imageId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Jamie\",\"lastName\":\"Buyer\",\"email\":\"jamie.buyer@example.com\",\"phoneNumber\":\"09171234567\",\"password\":\"ChangeThisPassword123!\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"jamie.buyer@example.com\",\"password\":\"ChangeThisPassword123!\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Authenticated User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Jamie\",\"lastName\":\"Buyer\",\"phoneNumber\":\"09171234567\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Admin - List Users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" }
+        },
+        {
+          "name": "Admin - Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('userId', String(pm.response.json().userId));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Alex\",\"lastName\":\"Agent\",\"email\":\"alex.agent@example.com\",\"phoneNumber\":\"09179876543\",\"password\":\"ChangeThisPassword123!\",\"userRole\":\"Agent/Owner\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Get User by ID (Self or Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/{{userId}}" }
+        },
+        {
+          "name": "Admin - Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Alex Updated\",\"userRole\":\"Agent/Owner\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Admin - Delete User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Locations",
+      "item": [
+        {
+          "name": "List Locations (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/locations"
+          }
+        },
+        {
+          "name": "Get Location by ID (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/locations/{{locationId}}"
+          }
+        },
+        {
+          "name": "Create Location (Agent/Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('locationId', String(pm.response.json().locationId));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"province\":\"Cebu\",\"city\":\"Cebu City\",\"barangay\":\"Lahug\",\"streetAddress\":\"1 Example Street\",\"latitude\":10.3157,\"longitude\":123.8854}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/locations"
+          }
+        },
+        {
+          "name": "Admin - Update Location",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"streetAddress\":\"2 Updated Example Street\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/locations/{{locationId}}"
+          }
+        },
+        {
+          "name": "Admin - Delete Location",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/locations/{{locationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "List Properties (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/properties"
+          }
+        },
+        {
+          "name": "Get Property by ID (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/properties/{{propertyId}}"
+          }
+        },
+        {
+          "name": "Create Property (Agent/Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('propertyId', String(pm.response.json().propertyId));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyTitle\":\"Sample House and Lot\",\"description\":\"Sample listing for API testing.\",\"propertyType\":\"House and Lot\",\"price\":2500000,\"locationId\":{{locationId}},\"bedrooms\":3,\"bathrooms\":2,\"lotArea\":120.5,\"propertyStatus\":\"For Sale\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/properties"
+          }
+        },
+        {
+          "name": "Update Property (Owner/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyTitle\":\"Updated Sample House\",\"price\":2550000}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/properties/{{propertyId}}"
+          }
+        },
+        {
+          "name": "Delete Property (Owner/Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/properties/{{propertyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inquiries",
+      "item": [
+        {
+          "name": "List My/Managed Inquiries",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inquiries" }
+        },
+        {
+          "name": "Get Inquiry by ID (Authorized User)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/inquiries/{{inquiryId}}"
+          }
+        },
+        {
+          "name": "Create Inquiry (Buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('inquiryId', String(pm.response.json().inquiryId));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"propertyId\":{{propertyId}},\"message\":\"Hello, is this property still available?\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/inquiries"
+          }
+        },
+        {
+          "name": "Update Inquiry Status (Listing Agent/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"inquiryStatus\":\"Contacted\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/inquiries/{{inquiryId}}"
+          }
+        },
+        {
+          "name": "Delete Inquiry (Owner/Listing Agent/Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/inquiries/{{inquiryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Property Images",
+      "item": [
+        {
+          "name": "List Images for Property (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/properties/{{propertyId}}/images"
+          }
+        },
+        {
+          "name": "Get Property Image by ID (Public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/property-images/{{imageId}}"
+          }
+        },
+        {
+          "name": "Add Image URL (Listing Agent/Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('imageId', String(pm.response.json().imageId));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"imageUrl\":\"https://example.com/housefinder-property.jpg\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/properties/{{propertyId}}/images"
+          }
+        },
+        {
+          "name": "Update Image URL (Owner/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"imageUrl\":\"https://example.com/updated-housefinder-property.jpg\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/property-images/{{imageId}}"
+          }
+        },
+        {
+          "name": "Delete Property Image (Owner/Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/property-images/{{imageId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
